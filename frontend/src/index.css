@@ -1,0 +1,42 @@
+:root {
+  --primary-blue: #0056b3;
+  --primary-green: #28a745;
+  --emergency-red: #dc3545;
+  --light-gray: #f4f4f9;
+  --white: #ffffff;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--light-gray);
+  color: #333;
+}
+
+/* Utility Classes */
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+  transition: 0.3s;
+}
+
+.btn-primary { background-color: var(--primary-blue); color: white; }
+.btn-success { background-color: var(--primary-green); color: white; }
+.btn-danger { background-color: var(--emergency-red); color: white; }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
