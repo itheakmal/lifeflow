@@ -15,6 +15,7 @@ const Navbar = () => {
         <li><Link to="/donate">Donate</Link></li>
         <li><Link to="/doctors">Consult</Link></li>
         {!loading && user && <li><Link to="/dashboard">My dashboard</Link></li>}
+        {!loading && user?.role === 'ADMIN' && <li><Link to="/admin">Admin portal</Link></li>}
       </ul>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         {!loading && user && (

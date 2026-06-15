@@ -273,6 +273,13 @@ Frontend-only:
 npm run dev --workspace=frontend
 ```
 
+## Admin portal (frontend)
+
+- **`/admin`** — separate layout (sidebar, no public navbar). **ADMIN role only**; others redirect to `/`.
+- Sub-routes: `/admin/users`, `/admin/doctors`, `/admin/donations`, `/admin/funding`, `/admin/aid`
+- Navbar shows **Admin portal** link when logged in as admin.
+- Login as `admin@lifeflo.local` redirects to `/admin` after sign-in.
+
 ## API surface (`/api/...`)
 
 All routes are prefixed with **`/api`**. The Vite dev server proxies `/api` → `http://127.0.0.1:4000`.
@@ -303,9 +310,24 @@ All routes are prefixed with **`/api`**. The Vite dev server proxies `/api` → 
 | POST | `/organizations` | Admin | Create org |
 | POST | `/organizations/:id/members` | Admin | Attach user by email; sets user role HOSPITAL_LAB |
 | GET | `/registry/blood-donors` | Hospital_lab or Admin | Blood donation offers |
-| GET | `/admin/users` | Admin | |
+| GET | `/admin/stats` | Admin | Platform counts (users by role, donations, funding, aid) |
+| GET | `/admin/users` | Admin | `?role=` optional filter |
+| POST | `/admin/users` | Admin | Create donor/patient/hospital user |
+| PATCH | `/admin/users/:id` | Admin | Update displayName, role, verified |
 | PATCH | `/admin/users/:id/verify` | Admin | `{ verified: boolean }` |
-| GET | `/admin/notifications` | Admin | SOS copies for admin |
+| GET | `/admin/doctors` | Admin | All doctor profiles |
+| POST | `/admin/doctors` | Admin | Create doctor account + profile |
+| PATCH | `/admin/doctors/:id` | Admin | Update specialty, presence, experience |
+| GET | `/admin/donations` | Admin | All donation offers; `?category=` |
+| POST | `/admin/donations` | Admin | Record offer (optional `donorEmail`) |
+| PATCH | `/admin/donations/:id` | Admin | `{ status }` |
+| GET | `/admin/funding/campaigns` | Admin | Campaigns with raised totals |
+| POST | `/admin/funding/campaigns` | Admin | New zakat/fund campaign |
+| PATCH | `/admin/funding/campaigns/:id` | Admin | Update title, goal, currency |
+| GET | `/admin/funding/contributions` | Admin | All contributions |
+| GET | `/admin/aid-requests` | Admin | All patient aid requests |
+| PATCH | `/admin/aid-requests/:id` | Admin | `{ status }` |
+| GET | `/admin/audit-events` | Admin | Recent admin audit log |
 | GET | `/notifications` | Bearer | In-app inbox |
 | DELETE | `/notifications/:id` | Bearer | Remove a notification you own (used after open/dismiss in UI) |
 

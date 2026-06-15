@@ -6,13 +6,13 @@
     "backend"
   ],
   "scripts": {
-    "dev": "concurrently -n fe,be -c blue,magenta \"npm run dev --workspace=frontend\" \"npm run dev --workspace=backend\"",
-    "build": "npm run build --workspace=frontend && npm run build --workspace=backend",
-    "lint": "npm run lint --workspace=frontend && npm run lint --workspace=backend",
-    "db:migrate": "npm run db:migrate --workspace=backend",
-    "db:generate": "npm run db:generate --workspace=backend",
-    "db:seed": "npm run db:seed --workspace=backend",
-    "db:push": "npm run db:push --workspace=backend"
+    "dev": "concurrently -n fe,be -c blue,magenta \"yarn workspace lifeflo-frontend dev\" \"yarn workspace lifeflo-backend dev\"",
+    "build": "yarn workspace lifeflo-frontend build && yarn workspace lifeflo-backend build",
+    "lint": "yarn workspace lifeflo-frontend lint && yarn workspace lifeflo-backend lint",
+    "db:migrate": "yarn workspace lifeflo-backend db:migrate",
+    "db:generate": "yarn workspace lifeflo-backend db:generate",
+    "db:seed": "yarn workspace lifeflo-backend db:seed",
+    "db:push": "yarn workspace lifeflo-backend db:push"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

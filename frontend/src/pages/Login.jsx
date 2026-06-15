@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const Login = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAuth()
   const [formData, setFormData] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
@@ -12,8 +13,15 @@ const Login = () => {
     e.preventDefault()
     setError('')
     try {
-      await login(formData.email, formData.password)
-      navigate('/')
+      const loggedIn = await login(formData.email, formData.password)
+      const from = location.state?.from
+      if (from && typeof from === 'string') {
+        navigate(from, { replace: true })
+      } else if (loggedIn?.role === 'ADMIN') {
+        navigate('/admin')
+      } else {
+        navigate('/')
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
     }
