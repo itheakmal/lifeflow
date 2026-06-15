@@ -62,3 +62,150 @@ body {
 .data-table tbody tr:hover {
   background: #fafbfc;
 }
+
+/* Admin portal forms */
+.admin-form {
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.admin-form--edit {
+  border: 2px solid var(--primary-blue);
+}
+
+.admin-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-form-header .admin-form-title {
+  margin: 0;
+}
+
+.admin-form-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.admin-field-hint {
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 2px;
+}
+
+.data-table-row--active {
+  background: #eef5fc;
+}
+
+.admin-form-title {
+  margin: 0 0 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #222;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  align-items: end;
+}
+
+.admin-form-grid--single {
+  grid-template-columns: 1fr;
+  max-width: 720px;
+}
+
+@media (max-width: 900px) {
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.admin-field input,
+.admin-field select,
+.admin-field textarea,
+.admin-select-inline {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  min-height: 42px;
+}
+
+.admin-field textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.admin-field input:focus,
+.admin-field select:focus,
+.admin-field textarea:focus,
+.admin-select-inline:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.15);
+}
+
+.admin-field--full {
+  grid-column: 1 / -1;
+}
+
+.admin-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding-top: 0.25rem;
+}
+
+.admin-toolbar {
+  margin-bottom: 1.25rem;
+}
+
+.admin-toolbar .admin-field {
+  max-width: 320px;
+}
+
+.data-table .admin-select-inline,
+.data-table .admin-input-inline {
+  min-width: 160px;
+  width: 100%;
+  max-width: 220px;
+  padding: 8px 10px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  background: #fff;
+  min-height: 36px;
+  box-sizing: border-box;
+}

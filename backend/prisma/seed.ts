@@ -80,13 +80,42 @@ async function main() {
   })
 
   const doctorSeeds = [
-    { email: 'dr.rafay@lifeflo.local', name: 'Dr. Rafay Nadeem', specialty: 'Cardiologist', years: 12, presence: DoctorPresence.ONLINE },
-    { email: 'dr.noman@lifeflo.local', name: 'Dr. Noman Akhtar', specialty: 'General Physician', years: 8, presence: DoctorPresence.ONLINE },
-    { email: 'dr.sumeel@lifeflo.local', name: 'Dr. Sumeel', specialty: 'Ophthalmologist', years: 15, presence: DoctorPresence.OFFLINE },
-    { email: 'dr.fatima@lifeflo.local', name: 'Dr. Fatima Hassan', specialty: 'Pulmonary Surgeon', years: 10, presence: DoctorPresence.BUSY },
-    { email: 'dr.hassan@lifeflo.local', name: 'Dr. Hassan Sheikh', specialty: 'Gastrointestinal', years: 6, presence: DoctorPresence.ONLINE },
-    { email: 'dr.hassan2@lifeflo.local', name: 'Dr. Hassan Sheikh 2', specialty: 'Gastrointestinal', years: 6, presence: DoctorPresence.ONLINE },
-  ] as const
+    {
+      email: "dr.rafay@lifeflo.local",
+      name: "Dr. Rafay Nadeem",
+      specialty: "Cardiologist",
+      years: 12,
+      presence: DoctorPresence.ONLINE,
+    },
+    {
+      email: "dr.noman@lifeflo.local",
+      name: "Dr. Noman Akhtar",
+      specialty: "General Physician",
+      years: 8,
+      presence: DoctorPresence.ONLINE,
+    },
+    {
+      email: "dr.sumeel@lifeflo.local",
+      name: "Dr. Sumeel",
+      specialty: "Ophthalmologist",
+      years: 15,
+      presence: DoctorPresence.OFFLINE,
+    },
+    {
+      email: "dr.fatima@lifeflo.local",
+      name: "Dr. Fatima",
+      specialty: "Pulmonary Surgeon",
+      years: 10,
+      presence: DoctorPresence.BUSY,
+    },
+    {
+      email: "dr.ali@lifeflo.local",
+      name: "Dr. Ali",
+      specialty: "Gastrointestinal",
+      years: 6,
+      presence: DoctorPresence.ONLINE,
+    },
+  ] as const;
 
   for (const d of doctorSeeds) {
     const user = await prisma.user.upsert({

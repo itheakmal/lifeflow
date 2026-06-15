@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../../lib/api.js'
+import AdminUserEditForm from './AdminUserEditForm.jsx'
 
 const ROLES = ['DONOR', 'PATIENT', 'HOSPITAL_LAB']
 
@@ -7,6 +8,7 @@ export default function AdminUsers() {
   const [users, setUsers] = useState([])
   const [filter, setFilter] = useState('')
   const [err, setErr] = useState('')
+  const [editingUserId, setEditingUserId] = useState(null)
   const [form, setForm] = useState({
     email: '',
     password: 'password123',
@@ -23,15 +25,6 @@ export default function AdminUsers() {
   useEffect(() => {
     load().catch((e) => setErr(e instanceof Error ? e.message : 'Load failed'))
   }, [load])
-
-  const toggleVerify = async (id, verified) => {
-    try {
-      await apiFetch(`/admin/users/${id}/verify`, { method: 'PATCH', json: { verified: !verified } })
-      await load()
-    } catch (e) {
-      alert(e instanceof Error ? e.message : 'Update failed')
-    }
-  }
 
   const createUser = async (e) => {
     e.preventDefault()
@@ -53,52 +46,90 @@ export default function AdminUsers() {
     }
   }
 
+  const handleEditSaved = async () => {
+    setEditingUserId(null)
+    await load()
+  }
+
   return (
     <div>
       <h1 style={{ marginTop: 0 }}>Users & donors</h1>
 
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', alignItems: 'center' }}>
-        <label>
-          Filter role{' '}
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="">All</option>
+      {editingUserId && (
+        <AdminUserEditForm
+          userId={editingUserId}
+          onSaved={handleEditSaved}
+          onCancel={() => setEditingUserId(null)}
+        />
+      )}
+
+      <div className="admin-toolbar">
+        <div className="admin-field">
+          <label htmlFor="user-role-filter">Filter by role</label>
+          <select
+            id="user-role-filter"
+            className="admin-select-inline"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="">All roles</option>
             {['DONOR', 'PATIENT', 'DOCTOR', 'HOSPITAL_LAB', 'ADMIN'].map((r) => (
               <option key={r} value={r}>
                 {r}
               </option>
             ))}
           </select>
-        </label>
+        </div>
       </div>
 
-      <form
-        onSubmit={createUser}
-        style={{
-          background: '#fff',
-          padding: '1rem',
-          borderRadius: '8px',
-          marginBottom: '1.5rem',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-          gap: '10px',
-          alignItems: 'end',
-        }}
-      >
-        <h2 style={{ gridColumn: '1 / -1', margin: 0, fontSize: '1.1rem' }}>Add user / donor</h2>
-        <input placeholder="Email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <input placeholder="Display name" value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} />
-        <input placeholder="Password" required type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-          {ROLES.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className="btn btn-primary">
-          Create
-        </button>
-        {err && <p style={{ gridColumn: '1 / -1', color: 'crimson', margin: 0 }}>{err}</p>}
+      <form onSubmit={createUser} className="admin-form">
+        <h2 className="admin-form-title">Add user / donor</h2>
+        <div className="admin-form-grid">
+          <div className="admin-field">
+            <label htmlFor="user-email">Email</label>
+            <input
+              id="user-email"
+              type="email"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="user-display-name">Display name</label>
+            <input
+              id="user-display-name"
+              value={form.displayName}
+              onChange={(e) => setForm({ ...form, displayName: e.target.value })}
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="user-password">Password</label>
+            <input
+              id="user-password"
+              type="password"
+              required
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="user-role">Role</label>
+            <select id="user-role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="admin-form-actions">
+            <button type="submit" className="btn btn-primary">
+              Create user
+            </button>
+            {err && <p style={{ color: 'crimson', margin: 0 }}>{err}</p>}
+          </div>
+        </div>
       </form>
 
       <table className="data-table" style={{ width: '100%', background: '#fff', borderRadius: '8px' }}>
@@ -114,18 +145,16 @@ export default function AdminUsers() {
         </thead>
         <tbody>
           {users.map((u) => (
-            <tr key={u.id}>
+            <tr key={u.id} className={editingUserId === u.id ? 'data-table-row--active' : undefined}>
               <td>{u.email}</td>
               <td>{u.displayName || '—'}</td>
               <td>{u.role}</td>
               <td>{u.verified ? 'Yes' : 'No'}</td>
               <td>{new Date(u.createdAt).toLocaleDateString()}</td>
               <td>
-                {u.role !== 'ADMIN' && (
-                  <button type="button" className="btn btn-outline" onClick={() => toggleVerify(u.id, u.verified)}>
-                    {u.verified ? 'Unverify' : 'Verify'}
-                  </button>
-                )}
+                <button type="button" className="btn btn-outline" onClick={() => setEditingUserId(u.id)}>
+                  Edit
+                </button>
               </td>
             </tr>
           ))}

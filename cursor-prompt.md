@@ -312,8 +312,9 @@ All routes are prefixed with **`/api`**. The Vite dev server proxies `/api` → 
 | GET | `/registry/blood-donors` | Hospital_lab or Admin | Blood donation offers |
 | GET | `/admin/stats` | Admin | Platform counts (users by role, donations, funding, aid) |
 | GET | `/admin/users` | Admin | `?role=` optional filter |
+| GET | `/admin/users/:id` | Admin | Single user + doctor profile |
 | POST | `/admin/users` | Admin | Create donor/patient/hospital user |
-| PATCH | `/admin/users/:id` | Admin | Update displayName, role, verified |
+| PATCH | `/admin/users/:id` | Admin | Update email, password, displayName, role, verified; optional `doctor` object when role is DOCTOR |
 | PATCH | `/admin/users/:id/verify` | Admin | `{ verified: boolean }` |
 | GET | `/admin/doctors` | Admin | All doctor profiles |
 | POST | `/admin/doctors` | Admin | Create doctor account + profile |

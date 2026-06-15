@@ -60,28 +60,55 @@ export default function AdminFunding() {
     <div>
       <h1 style={{ marginTop: 0 }}>Zakat & funding</h1>
 
-      <form
-        onSubmit={createCampaign}
-        style={{
-          background: '#fff',
-          padding: '1rem',
-          borderRadius: '8px',
-          marginBottom: '1.5rem',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
-          gap: '10px',
-          alignItems: 'end',
-        }}
-      >
-        <h2 style={{ gridColumn: '1 / -1', margin: 0, fontSize: '1.1rem' }}>New campaign</h2>
-        <input placeholder="Slug (e.g. zakat-2026)" required value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
-        <input placeholder="Title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-        <input placeholder="Goal amount" required type="number" min={1} value={form.goalAmount} onChange={(e) => setForm({ ...form, goalAmount: e.target.value })} />
-        <input placeholder="Currency" maxLength={3} value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} />
-        <button type="submit" className="btn btn-primary">
-          Create campaign
-        </button>
-        {err && <p style={{ gridColumn: '1 / -1', color: 'crimson', margin: 0 }}>{err}</p>}
+      <form onSubmit={createCampaign} className="admin-form">
+        <h2 className="admin-form-title">New campaign</h2>
+        <div className="admin-form-grid">
+          <div className="admin-field">
+            <label htmlFor="campaign-slug">Slug</label>
+            <input
+              id="campaign-slug"
+              placeholder="e.g. zakat-2026"
+              required
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="campaign-title">Title</label>
+            <input
+              id="campaign-title"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="campaign-goal">Goal amount</label>
+            <input
+              id="campaign-goal"
+              type="number"
+              min={1}
+              required
+              value={form.goalAmount}
+              onChange={(e) => setForm({ ...form, goalAmount: e.target.value })}
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="campaign-currency">Currency</label>
+            <input
+              id="campaign-currency"
+              maxLength={3}
+              value={form.currency}
+              onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}
+            />
+          </div>
+          <div className="admin-form-actions">
+            <button type="submit" className="btn btn-primary">
+              Create campaign
+            </button>
+            {err && <p style={{ color: 'crimson', margin: 0 }}>{err}</p>}
+          </div>
+        </div>
       </form>
 
       <h2>Campaigns</h2>
@@ -109,9 +136,9 @@ export default function AdminFunding() {
                 </td>
                 <td>
                   <input
+                    className="admin-input-inline"
                     type="number"
                     defaultValue={goal}
-                    style={{ width: '100px' }}
                     onBlur={(e) => updateGoal(c.id, e.target.value)}
                   />
                 </td>

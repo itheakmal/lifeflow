@@ -83,9 +83,27 @@ const adminRoutes: FastifyPluginAsync = async (app) => {
       where,
       orderBy: { createdAt: 'desc' },
       take: 300,
-      include: { doctorProfile: { select: { id: true, specialty: true } } },
+      include: {
+        doctorProfile: {
+          select: { id: true, specialty: true, yearsExperience: true, presence: true },
+        },
+      },
     })
     return { users: users.map((u) => ({ ...toSafeUser(u), doctorProfile: u.doctorProfile })) }
+  })
+
+  app.get('/admin/users/:id', { preHandler: adminOnly }, async (request, reply) => {
+    const id = (request.params as { id: string }).id
+    const user = await prisma.user.findUnique({
+      where: { id },
+      include: {
+        doctorProfile: {
+          select: { id: true, specialty: true, yearsExperience: true, presence: true },
+        },
+      },
+    })
+    if (!user) return reply.status(404).send({ error: 'User not found' })
+    return { user: { ...toSafeUser(user), doctorProfile: user.doctorProfile } }
   })
 
   app.post('/admin/users', { preHandler: adminOnly }, async (request, reply) => {
@@ -122,20 +140,90 @@ const adminRoutes: FastifyPluginAsync = async (app) => {
       const id = (request.params as { id: string }).id
       const body = z
         .object({
-          displayName: z.string().min(1).max(120).optional(),
+          email: z.string().email().optional(),
+          password: z.string().min(8).optional(),
+          displayName: z.string().max(120).nullable().optional(),
           verified: z.boolean().optional(),
           role: z.nativeEnum(UserRole).optional(),
+          doctor: z
+            .object({
+              specialty: z.string().min(2).max(120).optional(),
+              yearsExperience: z.coerce.number().int().min(0).max(60).optional(),
+              presence: z.nativeEnum(DoctorPresence).optional(),
+            })
+            .optional(),
         })
         .safeParse(request.body)
       if (!body.success) {
         return reply.status(400).send({ error: 'Invalid body', details: body.error.flatten() })
       }
+
+      const existing = await prisma.user.findUnique({
+        where: { id },
+        include: { doctorProfile: true },
+      })
+      if (!existing) return reply.status(404).send({ error: 'User not found' })
+
       if (id === request.user!.id && body.data.role && body.data.role !== UserRole.ADMIN) {
         return reply.status(400).send({ error: 'Cannot demote your own admin account' })
       }
-      const user = await prisma.user.update({ where: { id }, data: body.data })
-      await writeAudit(request.user!.id, 'user.update', 'User', id, body.data)
-      return { user: toSafeUser(user) }
+
+      if (body.data.email && body.data.email.toLowerCase() !== existing.email) {
+        const clash = await prisma.user.findUnique({
+          where: { email: body.data.email.toLowerCase() },
+        })
+        if (clash) return reply.status(409).send({ error: 'Email already in use' })
+      }
+
+      const userData: Prisma.UserUpdateInput = {}
+      if (body.data.email) userData.email = body.data.email.toLowerCase()
+      if (body.data.password) userData.passwordHash = await hashPassword(body.data.password)
+      if (body.data.displayName !== undefined) {
+        userData.displayName = body.data.displayName?.trim() ? body.data.displayName.trim() : null
+      }
+      if (body.data.verified !== undefined) userData.verified = body.data.verified
+      if (body.data.role) userData.role = body.data.role
+
+      const effectiveRole = body.data.role ?? existing.role
+
+      await prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { id }, data: userData })
+
+        if (effectiveRole === UserRole.DOCTOR) {
+          const doc = body.data.doctor
+          if (existing.doctorProfile) {
+            if (doc && Object.keys(doc).length > 0) {
+              await tx.doctor.update({ where: { userId: id }, data: doc })
+            }
+          } else {
+            await tx.doctor.create({
+              data: {
+                userId: id,
+                specialty: doc?.specialty ?? 'General',
+                yearsExperience: doc?.yearsExperience ?? 0,
+                presence: doc?.presence ?? DoctorPresence.OFFLINE,
+              },
+            })
+          }
+        }
+      })
+
+      const updated = await prisma.user.findUnique({
+        where: { id },
+        include: {
+          doctorProfile: {
+            select: { id: true, specialty: true, yearsExperience: true, presence: true },
+          },
+        },
+      })
+      await writeAudit(request.user!.id, 'user.update', 'User', id, {
+        email: body.data.email,
+        role: body.data.role,
+        verified: body.data.verified,
+        doctor: body.data.doctor,
+        passwordReset: !!body.data.password,
+      })
+      return { user: { ...toSafeUser(updated!), doctorProfile: updated!.doctorProfile } }
     },
   )
 

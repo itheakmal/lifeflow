@@ -49,7 +49,11 @@ export default function AdminAid() {
               <td>{a.title}</td>
               <td>{a.amountNeeded != null ? Number(a.amountNeeded).toLocaleString() : '—'}</td>
               <td>
-                <select value={a.status} onChange={(e) => updateStatus(a.id, e.target.value)}>
+                <select
+                  className="admin-select-inline"
+                  value={a.status}
+                  onChange={(e) => updateStatus(a.id, e.target.value)}
+                >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
                       {s}
